@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280">
+  <title>예약 수정</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+  <style>
+    body { font-family: 'Pretendard', sans-serif; background: #f5f6f8; }
+    .input { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+    .input-readonly { background: #f3f3f3; color: #666; }
+  </style>
+</head>
+
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<main class="p-10 w-full max-w-[1300px] mx-auto space-y-14">
+
+  <h1 class="text-3xl font-bold">예약 수정</h1>
+
+  <form th:action="@{/admin/reservations-edit/{idx}(idx=${reservation.idx})}"
+        method="post"
+        th:object="${reservation}">
+
+    <!-- ========================================================= -->
+    <!-- 상단 3단 -->
+    <!-- ========================================================= -->
+    <div class="grid grid-cols-3 gap-8">
+
+      <!-- 출발지 -->
+      <div class="p-8 bg-white rounded-xl border shadow space-y-5">
+        <h3 class="font-bold text-lg">출발지</h3>
+
+        <input id="departureAddress"
+               th:field="*{departure_detail_address}"
+               class="input"
+               placeholder="출발지 주소"
+               onclick="searchAddress('departureAddress')"
+               required>
+
+        <input th:field="*{departure_detail_address2}"
+               class="input"
+               placeholder="출발지 상세주소">
+
+        <div>
+          <label class="block mb-1">엘리베이터</label>
+          <label>
+            <input type="radio" th:field="*{departure_elevator}" value="yes" required> 있음
+          </label>
+          <label class="ml-4">
+            <input type="radio" th:field="*{departure_elevator}" value="no"> 없음
+          </label>
+        </div>
+
+        <div>
+          <label class="block mb-1">보호자 탑승 여부</label>
+          <label><input type="radio" th:field="*{guardian_boarding}" value="0" required> 0명</label>
+          <label class="ml-2"><input type="radio" th:field="*{guardian_boarding}" value="1"> 1명</label>
+          <label class="ml-2"><input type="radio" th:field="*{guardian_boarding}" value="2"> 2명</label>
+        </div>
+
+        <div>
+          <label class="block mb-1">출발 시각 *</label>
+          <input type="datetime-local"
+                 th:field="*{departure_datetime}"
+                 class="input"
+                 required>
+        </div>
+      </div>
+
+      <!-- 도착지 -->
+      <div class="p-8 bg-white rounded-xl border shadow space-y-5">
+        <h3 class="font-bold text-lg">도착지</h3>
+
+        <input id="destinationAddress"
+               th:field="*{destination_detail_address}"
+               class="input"
+               placeholder="도착지 주소"
+               onclick="searchAddress('destinationAddress')"
+               required>
+
+        <input th:field="*{destination_detail_address2}"
+               class="input"
+               placeholder="도착지 상세주소">
+
+        <div>
+          <label class="block mb-1">엘리베이터</label>
+          <label>
+            <input type="radio" th:field="*{destination_elevator}" value="yes" required> 있음
+          </label>
+          <label class="ml-4">
+            <input type="radio" th:field="*{destination_elevator}" value="no"> 없음
+          </label>
+        </div>
+
+        <div>
+          <label class="block mb-1">이송 목적</label>
+          <label><input type="radio" th:field="*{visit_purpose}" value="0" required> 외래</label>
+          <label class="ml-2"><input type="radio" th:field="*{visit_purpose}" value="1"> 입원</label>
+          <label class="ml-2"><input type="radio" th:field="*{visit_purpose}" value="2"> 응급실</label>
+          <label class="ml-2"><input type="radio" th:field="*{visit_purpose}" value="3"> 퇴원</label>
+          <label class="ml-2"><input type="radio" th:field="*{visit_purpose}" value="4"> 기타</label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <input th:field="*{patient_age}" type="number" class="input" placeholder="연령">
+          <select th:field="*{patient_gender}" class="input">
+            <option value="">성별</option>
+            <option value="남">남</option>
+            <option value="여">여</option>
+          </select>
+          <input th:field="*{patient_height}" type="number" class="input" placeholder="키 (cm)">
+          <input th:field="*{patient_weight}" type="number" class="input" placeholder="몸무게 (kg)">
+        </div>
+      </div>
+
+      <!-- 요금 -->
+      <div class="p-8 bg-gray-50 rounded-xl border shadow space-y-4">
+        <h3 class="font-bold text-lg">요금 상세</h3>
+
+        <select id="carKind" th:field="*{car_kind}" class="input" onchange="updateFee()">
+          <option value="special">특수</option>
+        </select>
+
+        <select id="isNight" th:field="*{is_night}" class="input" onchange="updateFee()">
+          <option value="0">주간</option>
+          <option value="1">야간할증(00:00~04:00)</option>
+        </select>
+
+        <hr>
+
+        <p>예상 거리: <strong><span id="view_distance" th:text="*{predicted_distance}">0</span> km</strong></p>
+        <p>예상 소요시간: <strong><span id="view_duration" th:text="*{predicted_duration}">0</span> 분</strong></p>
+
+        <hr>
+
+        <p>기본요금: <span id="fee_base">0</span> 원</p>
+        <p>거리요금: <span id="fee_distance">0</span> 원</p>
+        <p>야간할증: <span id="fee_night">0</span> 원</p>
+
+        <div class="text-xl font-bold">
+          총요금: <span id="fee_total">0</span> 원
+        </div>
+
+        <input type="hidden" th:field="*{predicted_distance}" id="predictedDistance">
+        <input type="hidden" th:field="*{predicted_duration}" id="predictedDuration">
+        <input type="hidden" th:field="*{predicted_fee}" id="predictedFee">
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 하단 3단 (환자정보 / 옵션 / 구급차정보) -->
+    <!-- ========================================================= -->
+    <div class="grid grid-cols-3 gap-8">
+
+      <!-- 환자 정보 -->
+      <div class="p-8 bg-white rounded-xl border shadow space-y-5">
+        <h3 class="font-bold text-lg">환자 정보</h3>
+
+        <input th:field="*{patient_name}" class="input" placeholder="환자명" required>
+        <input th:field="*{patient_phone_number}" class="input" placeholder="연락처" required>
+        <input th:field="*{description}" class="input" placeholder="증상 및 상태" required>
+        <input th:field="*{patient_relation}" class="input" placeholder="상병 코드">
+      </div>
+
+      <!-- 옵션 -->
+      <div class="p-8 bg-white rounded-xl border shadow space-y-5">
+        <h3 class="font-bold text-lg">옵션</h3>
+
+        <div>
+          <label>산소 사용</label><br>
+          <label><input type="radio" th:field="*{oxygen_support}" value="used"> 사용</label>
+          <label class="ml-4"><input type="radio" th:field="*{oxygen_support}" value="not_used"> 미사용</label>
+        </div>
+
+        <div>
+          <label>소변줄</label><br>
+          <label><input type="radio" th:field="*{sedation}" value="used"> 사용</label>
+          <label class="ml-4"><input type="radio" th:field="*{sedation}" value="not_used"> 미사용</label>
+        </div>
+
+        <div>
+          <label>등에 매기</label><br>
+          <label><input type="radio" th:field="*{back_carry}" value="possible"> 가능</label>
+          <label class="ml-4"><input type="radio" th:field="*{back_carry}" value="impossible"> 불가</label>
+        </div>
+
+        <div>
+          <label>수액</label><br>
+          <label><input type="radio" th:field="*{infusion}" value="used"> 사용</label>
+          <label class="ml-4"><input type="radio" th:field="*{infusion}" value="not_used"> 미사용</label>
+        </div>
+
+        <textarea th:field="*{memo}" class="input h-24" placeholder="메모"></textarea>
+      </div>
+
+      <!-- ✅ 구급차 정보 -->
+      <div class="p-8 bg-white rounded-xl border shadow space-y-5">
+        <h3 class="font-bold text-lg">구급차 정보</h3>
+
+        <!-- 연결 유지 -->
+        <input type="hidden" th:field="*{ambulance_company_idx}">
+
+        <input th:field="*{ambulance_company_name}" class="input" placeholder="업체명">
+        <input th:field="*{ambulance_ceo_name}" class="input" placeholder="대표자">
+
+        <!-- ✅ 기존 리뷰(조회된 최신 1개 표시) : 'reservation'에 필드가 없으면 모델 변수로 출력 -->
+        <textarea class="input h-28 input-readonly" readonly
+                  th:text="${ambulance_review_latest ?: '등록된 리뷰가 없습니다.'}"></textarea>
+
+        <!-- 추가 리뷰 입력(저장 시 insert) -->
+        <textarea th:field="*{ambulance_review}" class="input h-40"
+                  placeholder="리뷰(추가 입력)"></textarea>
+
+        <p class="text-sm text-gray-500">
+          * 수정 저장 시, 입력한 리뷰는 기존 리뷰에 “추가”로 저장됩니다.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- 버튼 -->
+    <div class="flex justify-between mt-10">
+      <a th:href="@{/admin/reservations}" class="px-6 py-3 bg-gray-400 text-white rounded">뒤로</a>
+
+      <button type="submit"
+              class="px-6 py-3 bg-blue-600 text-white rounded hover:bg-blue-700">
+        수정 저장
+      </button>
+    </div>
+
+  </form>
+</main>
+
+<!-- ========================================================= -->
+<!-- 스크립트 -->
+<!-- ========================================================= -->
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+
+<script>
+function searchAddress(id) {
+  new daum.Postcode({
+    oncomplete: d => {
+      let addr = d.address;
+      const bname = (d.buildingName || "").trim();
+      if (bname && !addr.includes(bname)) addr = `${addr} (${bname})`;
+
+      document.getElementById(id).value = addr;
+      autoCalculateDistance();
+    }
+  }).open();
+}
+
+function normalizeForGeocode(addr) {
+  return (addr || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+}
+
+async function autoCalculateDistance() {
+  const sRaw = document.getElementById("departureAddress")?.value || "";
+  const eRaw = document.getElementById("destinationAddress")?.value || "";
+  const s = normalizeForGeocode(sRaw);
+  const e = normalizeForGeocode(eRaw);
+  if (!s || !e) return;
+
+  const KEY = "c0c3ebe7dcef34ade624317cba8f4fd5";
+
+  const geo = async a => {
+    const r = await fetch(
+      `https://dapi.kakao.com/v2/local/search/address.json?query=${encodeURIComponent(a)}`,
+      { headers: { Authorization: `KakaoAK ${KEY}` } }
+    );
+    const json = await r.json();
+    return json?.documents?.[0];
+  };
+
+  const A = await geo(s);
+  const B = await geo(e);
+  if (!A || !B) return;
+
+  const R = 6371;
+  const dLat = (Number(B.y) - Number(A.y)) * Math.PI / 180;
+  const dLon = (Number(B.x) - Number(A.x)) * Math.PI / 180;
+
+  const a =
+    Math.sin(dLat/2)**2 +
+    Math.cos(Number(A.y)*Math.PI/180) *
+    Math.cos(Number(B.y)*Math.PI/180) *
+    Math.sin(dLon/2)**2;
+
+  const d = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  const dist = R * d * 1.25;
+
+  document.getElementById("predictedDistance").value = dist.toFixed(1);
+  document.getElementById("predictedDuration").value = Math.round((dist / 30) * 60);
+
+  document.getElementById("view_distance").innerText = document.getElementById("predictedDistance").value;
+  document.getElementById("view_duration").innerText = document.getElementById("predictedDuration").value;
+
+  updateFee();
+}
+
+function updateFee() {
+  const predictedDistance = parseFloat(document.getElementById("predictedDistance")?.value) || 0;
+
+  const base = 75000;
+  const distFee = predictedDistance > 10 ? (predictedDistance - 10) * 1300 : 0;
+  const subtotal = base + distFee;
+
+  const night = document.getElementById("isNight")?.value === "1";
+  const nightFee = night ? subtotal * 0.2 : 0;
+
+  document.getElementById("fee_base").innerText = base.toLocaleString();
+  document.getElementById("fee_distance").innerText = Math.round(distFee).toLocaleString();
+  document.getElementById("fee_night").innerText = Math.round(nightFee).toLocaleString();
+
+  const finalFee = Math.round(subtotal + nightFee);
+  document.getElementById("fee_total").innerText = finalFee.toLocaleString();
+
+  document.getElementById("predictedFee").value = finalFee;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  // 초기 화면: hidden 값으로 표시 동기화
+  const pd = document.getElementById("predictedDistance")?.value;
+  const pt = document.getElementById("predictedDuration")?.value;
+
+  if (pd) document.getElementById("view_distance").innerText = pd;
+  if (pt) document.getElementById("view_duration").innerText = pt;
+
+  updateFee();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="life.keepsmile.office.mapper.ReservationsMapper">
+
+    <cache eviction="FIFO" flushInterval="600000" size="512" readOnly="true"/>
+
+    <!-- INSERT -->
+	<insert id="regist" parameterType="Reservations" useGeneratedKeys="true" keyProperty="idx">
+	  INSERT INTO reservations
+	  (
+	      user_idx,
+	      departure_datetime,
+	      departure_detail_address,
+	      departure_detail_address2,
+	      destination_detail_address,
+	      destination_detail_address2,
+	      car_kind,
+	      is_night,
+	      predicted_distance,
+	      predicted_duration,
+	      predicted_fee,
+	
+	      patient_name,
+	      patient_phone_number,
+	      guardian_boarding,
+	      patient_phone_number2,
+	      description,
+	      patient_relation,
+	
+	      patient_age,
+	      patient_gender,
+	      patient_height,
+	      patient_weight,
+	
+	      departure_elevator,
+	      destination_elevator,
+	
+	      oxygen_support,
+	      sedation,
+	      back_carry,
+	      infusion,
+	
+	      memo,
+	      visit_purpose,
+	
+	      ambulance_company_idx,   <!-- ✅ 추가 -->
+	
+	      delete_fl,
+	      created_by
+	  )
+	  VALUES (
+	      #{user_idx},
+	      #{departure_datetime},
+	      #{departure_detail_address},
+	      #{departure_detail_address2},
+	      #{destination_detail_address},
+	      #{destination_detail_address2},
+	      #{car_kind},
+	      #{is_night},
+	      #{predicted_distance},
+	      #{predicted_duration},
+	      #{predicted_fee},
+	
+	      #{patient_name},
+	      #{patient_phone_number},
+	      #{guardian_boarding},
+	      #{patient_phone_number2},
+	      #{description},
+	      #{patient_relation},
+	
+	      #{patient_age},
+	      #{patient_gender},
+	      #{patient_height},
+	      #{patient_weight},
+	
+	      #{departure_elevator},
+	      #{destination_elevator},
+	
+	      #{oxygen_support},
+	      #{sedation},
+	      #{back_carry},
+	      #{infusion},
+	
+	      #{memo},
+	      #{visit_purpose},
+	
+	      #{ambulance_company_idx},  <!-- ✅ 추가 -->
+	
+	      0,
+	      #{created_by}
+	  )
+	</insert>
+
+
+    <!-- SELECT LIST -->
+<select id="getList" parameterType="Reservations" resultType="Reservations" useCache="true">
+    SELECT
+        r.idx,
+        r.user_idx,
+        r.departure_datetime,
+        r.departure_detail_address,
+        r.departure_detail_address2,
+        r.destination_detail_address,
+        r.destination_detail_address2,
+        r.car_kind,
+        r.is_night,
+        r.predicted_distance,
+        r.predicted_duration,
+        r.predicted_fee,
+
+        r.patient_name,
+        r.patient_phone_number,
+        r.guardian_boarding,
+        r.patient_phone_number2,
+        r.description,
+        r.patient_relation,
+
+        r.patient_age,
+        r.patient_gender,
+        r.patient_height,
+        r.patient_weight,
+
+        r.departure_elevator,
+        r.destination_elevator,
+
+        r.oxygen_support,
+        r.sedation,
+        r.back_carry,
+        r.infusion,
+
+        r.memo,
+        r.visit_purpose,
+
+        r.ambulance_company_idx,
+
+        ac.company_name     AS ambulance_company_name,
+        ac.representative   AS ambulance_ceo_name,
+
+        (
+          SELECT cr.review_text
+          FROM ambulance_company_review cr
+          WHERE cr.reservation_idx = r.idx
+          ORDER BY cr.idx DESC
+          LIMIT 1
+        ) AS ambulance_review_latest,
+
+        r.delete_fl,
+        r.created_at,
+        r.created_by,
+        r.updated_at,
+        r.updated_by
+    FROM reservations r
+    LEFT JOIN ambulance_company ac
+           ON ac.idx = r.ambulance_company_idx
+
+    <where>
+        <if test="idx != null">r.idx = #{idx}</if>
+        <if test="user_idx != null">AND r.user_idx = #{user_idx}</if>
+        <if test="patient_name != null">AND r.patient_name = #{patient_name}</if>
+        <if test="patient_phone_number != null">AND r.patient_phone_number = #{patient_phone_number}</if>
+        <if test="delete_fl != null">AND r.delete_fl = #{delete_fl}</if>
+    </where>
+
+    ORDER BY r.idx DESC
+    <if test="paging_mode">LIMIT ${paginationInfo.firstRecordIndex},${recordsPerPage}</if>
+</select>
+
+
+    <!-- COUNT -->
+    <select id="getTotalCount" parameterType="Reservations" resultType="Integer" useCache="true">
+        SELECT COUNT(idx)
+        FROM reservations
+        <where>
+            <if test="idx != null">AND idx = #{idx}</if>
+            <if test="user_idx != null">AND user_idx = #{user_idx}</if>
+            <if test="patient_name != null and patient_name != ''">AND patient_name = #{patient_name}</if>
+            <if test="patient_phone_number != null and patient_phone_number != ''">AND patient_phone_number = #{patient_phone_number}</if>
+            <if test="ambulance_company_idx != null">AND ambulance_company_idx = #{ambulance_company_idx}</if>
+            <if test="delete_fl != null">AND delete_fl = #{delete_fl}</if>
+        </where>
+    </select>
+
+    <!-- UPDATE -->
+    <update id="modify" parameterType="Reservations">
+        UPDATE reservations
+        <set>
+            <if test="departure_datetime != null">departure_datetime = #{departure_datetime},</if>
+            <if test="departure_detail_address != null">departure_detail_address = #{departure_detail_address},</if>
+            <if test="departure_detail_address2 != null">departure_detail_address2 = #{departure_detail_address2},</if>
+            <if test="destination_detail_address != null">destination_detail_address = #{destination_detail_address},</if>
+            <if test="destination_detail_address2 != null">destination_detail_address2 = #{destination_detail_address2},</if>
+            <if test="car_kind != null">car_kind = #{car_kind},</if>
+            <if test="is_night != null">is_night = #{is_night},</if>
+            <if test="predicted_distance != null">predicted_distance = #{predicted_distance},</if>
+            <if test="predicted_duration != null">predicted_duration = #{predicted_duration},</if>
+            <if test="predicted_fee != null">predicted_fee = #{predicted_fee},</if>
+
+            <if test="patient_name != null">patient_name = #{patient_name},</if>
+            <if test="patient_phone_number != null">patient_phone_number = #{patient_phone_number},</if>
+            <if test="guardian_boarding != null">guardian_boarding = #{guardian_boarding},</if>
+            <if test="patient_phone_number2 != null">patient_phone_number2 = #{patient_phone_number2},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="patient_relation != null">patient_relation = #{patient_relation},</if>
+
+            <if test="patient_age != null">patient_age = #{patient_age},</if>
+            <if test="patient_gender != null">patient_gender = #{patient_gender},</if>
+            <if test="patient_height != null">patient_height = #{patient_height},</if>
+            <if test="patient_weight != null">patient_weight = #{patient_weight},</if>
+
+            <if test="departure_elevator != null">departure_elevator = #{departure_elevator},</if>
+            <if test="destination_elevator != null">destination_elevator = #{destination_elevator},</if>
+
+            <if test="oxygen_support != null">oxygen_support = #{oxygen_support},</if>
+            <if test="sedation != null">sedation = #{sedation},</if>
+            <if test="back_carry != null">back_carry = #{back_carry},</if>
+            <if test="infusion != null">infusion = #{infusion},</if>
+
+            <if test="memo != null">memo = #{memo},</if>
+            <if test="visit_purpose != null">visit_purpose = #{visit_purpose},</if>
+
+            <if test="ambulance_company_idx != null">ambulance_company_idx = #{ambulance_company_idx},</if> <!-- ★ 추가 -->
+
+            updated_at = NOW(),
+            updated_by = #{updated_by}
+        </set>
+        WHERE idx = #{idx}
+    </update>
+
+    <!-- DELETE (Soft delete) -->
+    <update id="delete" parameterType="Reservations">
+        UPDATE reservations
+        SET
+            delete_fl = 1,
+            updated_at = NOW(),
+            updated_by = #{updated_by}
+        WHERE idx = #{idx}
+    </update>
+	<select id="getHistoryByPatient" resultType="ReservationHistoryRow">
+	  SELECT
+	      idx,
+	      departure_datetime,
+	      departure_detail_address,
+	      destination_detail_address,
+	      predicted_distance,
+	      predicted_duration,
+	      predicted_fee,
+	      visit_purpose
+	  FROM reservations
+	  WHERE delete_fl = 0
+	    AND patient_name = #{patient_name}
+	    AND patient_phone_number = #{patient_phone_number}
+	  ORDER BY departure_datetime DESC, idx DESC
+	  LIMIT #{limit}
+	</select>
+
+</mapper>

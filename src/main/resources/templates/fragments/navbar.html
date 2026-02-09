@@ -1,0 +1,36 @@
+<nav th:fragment="navbar"
+     class="bg-gray-800 text-white px-6 py-4 flex items-center justify-between shadow">
+
+    <!-- Left: Menu -->
+    <div class="flex space-x-6 items-center">
+
+        <a th:href="@{/home}" class="text-xl font-bold hover:text-gray-300">
+            Keepsmile Admin
+        </a>
+
+        <a th:href="@{/admin/users}"
+           class="hover:text-gray-300">
+            Users
+        </a>
+
+        <a th:href="@{/admin/reservations}"
+           class="hover:text-gray-300">
+            Reservations
+        </a>
+
+        <a th:href="@{/admin/ambulance-company}"
+           class="hover:text-gray-300">
+            ambulance-company
+        </a>
+        
+    </div>
+
+    <!-- Right: Logout -->
+    <div>
+        <a th:href="@{/logout}"
+           class="px-3 py-1 bg-red-500 rounded hover:bg-red-600 text-sm">
+            로그아웃
+        </a>
+    </div>
+
+</nav>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="life.keepsmile.office.mapper.AmbulanceCompanyReviewMapper">
+
+  <!-- 등록 -->
+  <insert id="regist" parameterType="AmbulanceCompanyReview" useGeneratedKeys="true" keyProperty="idx">
+    INSERT INTO ambulance_company_review
+    (
+      ambulance_company_idx,
+      reservation_idx,
+      review_text,
+      created_at
+    )
+    VALUES
+    (
+      #{ambulance_company_idx},
+      #{reservation_idx},
+      #{review_text},
+      NOW()
+    )
+  </insert>
+
+<select id="getList"
+        parameterType="AmbulanceCompanyReview"
+        resultType="AmbulanceCompanyReview">
+	  SELECT
+	    r.idx,
+	    r.ambulance_company_idx,
+	    r.reservation_idx,
+	    r.review_text,
+	    r.created_at,
+	
+	    -- ✅ 출발시간/출발지/도착지 (Reservations에서)
+	    DATE_FORMAT(rs.departure_datetime, '%Y-%m-%d %H:%i') AS departure_datetime,
+	    CONCAT(IFNULL(rs.departure_detail_address,''), ' ', IFNULL(rs.departure_detail_address2,'')) AS departure_address,
+	    CONCAT(IFNULL(rs.destination_detail_address,''), ' ', IFNULL(rs.destination_detail_address2,'')) AS destination_address
+	
+	  FROM ambulance_company_review r
+	  LEFT JOIN reservations rs
+	    ON rs.idx = r.reservation_idx
+	
+	  <where>
+	    <if test="idx != null">AND r.idx = #{idx}</if>
+	    <if test="ambulance_company_idx != null">AND r.ambulance_company_idx = #{ambulance_company_idx}</if>
+	    <if test="reservation_idx != null">AND r.reservation_idx = #{reservation_idx}</if>
+	  </where>
+	
+	  ORDER BY r.idx DESC
+	  <if test="paging_mode">
+	    LIMIT ${paginationInfo.firstRecordIndex},${recordsPerPage}
+	  </if>
+	</select>
+	
+	<select id="getTotalCount"
+	        parameterType="AmbulanceCompanyReview"
+	        resultType="int">
+	  SELECT COUNT(1)
+	  FROM ambulance_company_review r
+	  <where>
+	    <if test="idx != null">AND r.idx = #{idx}</if>
+	    <if test="ambulance_company_idx != null">AND r.ambulance_company_idx = #{ambulance_company_idx}</if>
+	    <if test="reservation_idx != null">AND r.reservation_idx = #{reservation_idx}</if>
+	  </where>
+	</select>
+
+  <!-- 수정 -->
+  <update id="modify" parameterType="AmbulanceCompanyReview">
+    UPDATE ambulance_company_review
+    <set>
+      <if test="review_text != null">review_text = #{review_text},</if>
+    </set>
+    WHERE idx = #{idx}
+  </update>
+
+  <!-- 삭제 -->
+  <delete id="delete" parameterType="AmbulanceCompanyReview">
+    DELETE FROM ambulance_company_review
+    WHERE idx = #{idx}
+  </delete>
+	<select id="getLatestReviewTextByReservationIdx" parameterType="int" resultType="string">
+	  SELECT review_text
+	  FROM ambulance_company_review
+	  WHERE reservation_idx = #{reservationIdx}
+	  ORDER BY created_at DESC, idx DESC
+	  LIMIT 1
+	</select>
+	
+	<select id="getLatestReviewTextByCompanyIdx" parameterType="int" resultType="string">
+	  SELECT review_text
+	  FROM ambulance_company_review
+	  WHERE ambulance_company_idx = #{companyIdx}
+	  ORDER BY created_at DESC, idx DESC
+	  LIMIT 1
+	</select>
+
+</mapper>

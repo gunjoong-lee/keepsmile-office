@@ -1,0 +1,137 @@
+/* 공용 인풋 스타일 */
+.input {
+    width: 100%;
+    border: 1px solid #ccc;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-top: 4px;
+    background: #fff;
+}
+
+/* Bootstrap Primary 느낌 */
+.btn-primary {
+    background-color: #0d6efd;
+    color: #fff;
+    padding: 10px 20px;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: background-color .2s ease;
+}
+.btn-primary:hover {
+    background-color: #0b5ed7;
+}
+
+/* Secondary */
+.btn-secondary {
+    background-color: #e2e6ea;
+    color: #333;
+    padding: 10px 20px;
+    font-weight: 500;
+    border-radius: 6px;
+}
+.btn-secondary:hover {
+    background-color: #d3d9df;
+}
+
+/* Danger */
+.btn-danger {
+    background-color: #dc3545;
+    color: #fff;
+    padding: 10px 20px;
+    font-weight: 600;
+    border-radius: 6px;
+}
+.btn-danger:hover {
+    background-color: #bb2d3b;
+}
+
+/* Card 공용 */
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.06);
+}
+
+/* Section Title */
+.section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+/* Pagination 전체 wrapper */
+.pagination-space {
+    margin: 30px auto 40px;
+    display: flex;
+    justify-content: center;
+}
+
+/* 강제로 수평 정렬 */
+.pagination-space .pagination {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+/* 공통 버튼 스타일 */
+.pagination-space .page-item {
+    list-style: none;
+}
+
+.pagination-space .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 40px;
+    height: 40px;
+
+    padding: 0;
+    font-size: 15px;
+    border-radius: 8px;
+
+    color: #444;
+    background: #ffffff;
+    border: 1px solid #ddd;
+    transition: all .25 ease;
+}
+
+/* Hover 효과 */
+.pagination-space .page-link:hover {
+    background: #f3f6fb;
+    border-color: #cfd8e3;
+}
+
+/* Active 스타일 */
+.pagination-space .active .page-link {
+    background: #007bff;
+    border-color: #007bff;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+}
+
+/* Previous/Next 화살표 */
+.pagination-space .page-link span {
+    font-size: 18px;
+    line-height: 0;
+}
+
+/* 비활성 */
+.pagination-space .page-item.disabled .page-link {
+    background: #fafafa;
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+/* 모바일에서는 크기 조금 줄임 */
+@media (max-width: 480px) {
+    .pagination-space .page-link {
+        min-width: 34px;
+        height: 34px;
+        font-size: 14px;
+    }
+}

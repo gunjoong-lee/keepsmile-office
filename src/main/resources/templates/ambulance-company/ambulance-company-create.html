@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='구급차 업체 등록')}"></head>
+
+<style>
+  body { min-width: 1024px; }
+</style>
+
+<body class="bg-gray-100">
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<main class="p-10 w-full" style="max-width: 1200px; margin: 0 auto;">
+
+  <h1 class="text-3xl font-bold mb-4">구급차 업체 등록</h1>
+
+  <!-- ✅ 에러 메시지: 타이틀 바로 아래 (가장 자연스러운 위치) -->
+  <div th:if="${errorMessage}"
+       class="mb-6 p-4 rounded-lg border border-red-200 bg-red-50 text-red-700">
+    <div class="font-bold mb-1">등록 실패</div>
+    <div th:text="${errorMessage}"></div>
+  </div>
+
+  <form th:action="@{/admin/ambulance-company/create}"
+        method="post"
+        class="space-y-10"
+        id="companyForm">
+
+    <!-- =========================
+         2단 레이아웃
+    ========================== -->
+    <div class="grid grid-cols-2 gap-8">
+
+      <!-- 왼쪽: 기본정보 (✅ 한 줄씩) -->
+      <div class="card p-8 rounded-xl shadow-lg border border-gray-200 bg-white">
+        <div class="text-lg font-bold mb-6">기본 정보</div>
+
+        <!-- 한 줄씩: 라벨(고정폭) + 인풋(가변) -->
+        <div class="space-y-4">
+
+          <div class="flex items-center gap-4">
+            <label class="font-bold w-32 shrink-0">업체명 *</label>
+            <input type="text"
+                   name="company_name"
+                   class="input flex-1"
+                   required
+                   th:value="${company != null ? company.company_name : ''}">
+          </div>
+
+          <div class="flex items-center gap-4">
+            <label class="font-bold w-32 shrink-0">대표자 *</label>
+            <input type="text"
+                   name="representative"
+                   class="input flex-1"
+                   required
+                   th:value="${company != null ? company.representative : ''}">
+          </div>
+
+          <div class="flex items-center gap-4">
+            <label class="font-bold w-32 shrink-0">지역 *</label>
+            <input type="text"
+                   name="region"
+                   class="input flex-1"
+                   required
+                   th:value="${company != null ? company.region : ''}">
+          </div>
+
+          <div class="flex items-center gap-4">
+            <label class="font-bold w-32 shrink-0">연락처 *</label>
+            <input type="text"
+                   name="phone_number"
+                   id="phoneNumber"
+                   class="input flex-1"
+                   required
+                   maxlength="20"
+                   placeholder="숫자만 입력"
+                   th:value="${company != null ? company.phone_number : ''}">
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 오른쪽: 차량번호(복수) -->
+      <div class="card p-8 rounded-xl shadow-lg border border-gray-200 bg-white">
+        <div class="flex items-center justify-between mb-4">
+          <div class="text-lg font-bold">차량 번호</div>
+
+          <!-- 추가 버튼 -->
+          <button type="button"
+                  id="addVehicleBtn"
+                  class="px-4 py-2 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700">
+            + 추가
+          </button>
+        </div>
+
+        <p class="text-sm text-gray-500 mb-4">
+          * 차량번호는 여러 대 등록할 수 있습니다.
+        </p>
+
+        <!-- 차량번호 리스트 -->
+        <div id="vehicleList" class="space-y-3">
+
+          <!-- ✅ 서버에서 넘어온 값이 있으면 그 개수만큼 렌더 -->
+          <th:block th:if="${company != null and company.vehicle_numbers != null and #lists.size(company.vehicle_numbers) > 0}">
+            <div class="vehicle-row flex items-center gap-3"
+                 th:each="vn, stat : ${company.vehicle_numbers}">
+              <input type="text"
+                     name="vehicle_numbers"
+                     class="input flex-1"
+                     required
+                     placeholder="예: 12가3456"
+                     th:value="${vn}">
+              <button type="button"
+                      class="removeVehicleBtn px-3 py-2 rounded-lg bg-gray-200 hover:bg-gray-300"
+                      title="삭제"
+                      th:disabled="${#lists.size(company.vehicle_numbers) == 1}">
+                삭제
+              </button>
+            </div>
+          </th:block>
+
+          <!-- ✅ 값이 없으면 기본 1개 -->
+          <th:block th:unless="${company != null and company.vehicle_numbers != null and #lists.size(company.vehicle_numbers) > 0}">
+            <div class="vehicle-row flex items-center gap-3">
+              <input type="text"
+                     name="vehicle_numbers"
+                     class="input flex-1"
+                     required
+                     placeholder="예: 12가3456">
+              <button type="button"
+                      class="removeVehicleBtn px-3 py-2 rounded-lg bg-gray-200 hover:bg-gray-300"
+                      title="삭제"
+                      disabled>
+                삭제
+              </button>
+            </div>
+          </th:block>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 버튼 -->
+    <div class="flex justify-between">
+      <a th:href="@{/admin/ambulance-company}" class="btn-secondary">취소</a>
+      <button type="submit" class="btn-primary">등록하기</button>
+    </div>
+
+  </form>
+</main>
+
+<script>
+  // 연락처 숫자만
+  const phoneInput = document.getElementById("phoneNumber");
+  phoneInput.addEventListener("input", function () {
+    this.value = this.value.replace(/[^0-9]/g, '');
+  });
+  phoneInput.addEventListener("paste", function (e) {
+    e.preventDefault();
+    let text = (e.clipboardData || window.clipboardData).getData('text');
+    text = text.replace(/[^0-9]/g, '');
+    this.value = text;
+  });
+
+  // 차량번호 추가/삭제
+  const vehicleList = document.getElementById("vehicleList");
+  const addVehicleBtn = document.getElementById("addVehicleBtn");
+
+  function refreshRemoveButtons() {
+    const rows = vehicleList.querySelectorAll(".vehicle-row");
+    rows.forEach(() => {});
+    rows.forEach((row) => {
+      const btn = row.querySelector(".removeVehicleBtn");
+      btn.disabled = rows.length === 1;
+    });
+  }
+
+  function addVehicleRow(value = "") {
+    const row = document.createElement("div");
+    row.className = "vehicle-row flex items-center gap-3";
+
+    row.innerHTML = `
+      <input type="text"
+             name="vehicle_numbers"
+             class="input flex-1"
+             required
+             placeholder="예: 12가3456"
+             value="${String(value).replace(/"/g, '&quot;')}">
+      <button type="button"
+              class="removeVehicleBtn px-3 py-2 rounded-lg bg-gray-200 hover:bg-gray-300"
+              title="삭제">
+        삭제
+      </button>
+    `;
+
+    row.querySelector(".removeVehicleBtn").addEventListener("click", () => {
+      row.remove();
+      refreshRemoveButtons();
+    });
+
+    vehicleList.appendChild(row);
+    refreshRemoveButtons();
+  }
+
+  // 기존 렌더된 삭제 버튼에도 이벤트 연결
+  document.querySelectorAll(".removeVehicleBtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const row = btn.closest(".vehicle-row");
+      if (!btn.disabled && row) {
+        row.remove();
+        refreshRemoveButtons();
+      }
+    });
+  });
+
+  addVehicleBtn.addEventListener("click", () => addVehicleRow());
+
+  // 최초 상태 반영
+  refreshRemoveButtons();
+</script>
+
+</body>
+</html>

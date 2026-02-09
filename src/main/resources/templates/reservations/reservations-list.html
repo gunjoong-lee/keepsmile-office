@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head(title='Reservations 관리')}"></head>
+
+<body class="bg-gray-100">
+
+<!-- NavBar -->
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<main class="p-10">
+
+    <!-- 상단 제목 + 버튼 -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Reservations 목록</h1>
+
+        <a th:href="@{/admin/reservations-create}"
+           class="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-700">
+            + Create
+        </a>
+    </div>
+
+    <!-- 테이블 -->
+    <table class="w-full bg-white shadow rounded-lg overflow-hidden text-sm">
+        <thead class="bg-gray-200 text-gray-700">
+        <tr>
+            <th class="p-3 text-left">ID</th>
+            <th class="p-3 text-left">출발시간</th>
+            <th class="p-3 text-left">환자명</th>
+            <th class="p-3 text-left">전화번호</th>
+            <th class="p-3 text-left">출발지</th>
+            <th class="p-3 text-left">도착지</th>
+            <th class="p-3 text-left">예상거리(km)</th>
+            <th class="p-3 text-left">예상금액</th>
+            <th class="p-3 text-left">Copy</th>
+            <th class="p-3 text-right">삭제</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="r : ${reservationsList}"
+            class="border-b hover:bg-gray-50"
+            th:classappend="${r.delete_fl == 1} ? 'opacity-50 bg-gray-100 line-through'">
+
+            <!-- 상세페이지 링크 -->
+            <td class="p-3">
+                <a th:href="@{'/admin/reservations-edit/' + ${r.idx}}"
+                   class="text-blue-600 underline">
+                    <span th:text="${r.idx}"></span>
+                </a>
+            </td>
+
+            <td class="p-3" th:text="${r.departure_datetime}"></td>
+            <td class="p-3" th:text="${r.patient_name}"></td>
+            <td class="p-3" th:text="${r.patient_phone_number}"></td>
+            <td class="p-3" th:text="${r.departure_detail_address}"></td>
+            <td class="p-3" th:text="${r.destination_detail_address}"></td>
+            <td class="p-3" th:text="${r.predicted_distance}"></td>
+            <td class="p-3" th:text="${r.predicted_fee}"></td>
+
+            <!-- Copy 버튼 -->
+            <td class="p-3">
+				<button type="button"
+				        class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
+				        th:attr="
+				            data-idx=${r.idx},
+				            data-departure_datetime=${r.departure_datetime},
+				            data-car_kind=${r.car_kind},
+				            data-is_night=${r.is_night},
+				            data-departure_addr=${r.departure_detail_address},
+				            data-departure_addr2=${r.departure_detail_address2},
+				            data-departure_elev=${r.departure_elevator},
+				            data-dest_addr=${r.destination_detail_address},
+				            data-dest_addr2=${r.destination_detail_address2},
+				            data-dest_elev=${r.destination_elevator},
+				            data-guardian=${r.guardian_boarding},
+				            data-visit_purpose=${r.visit_purpose},
+				            data-gender=${r.patient_gender},
+				            data-age=${r.patient_age},
+				            data-height=${r.patient_height},
+				            data-weight=${r.patient_weight},
+				            data-oxygen=${r.oxygen_support},
+				            data-sedation=${r.sedation},
+				            data-back_carry=${r.back_carry},
+				            data-infusion=${r.infusion},
+				            data-distance=${r.predicted_distance},
+				            data-duration=${r.predicted_duration},
+				            data-fee=${r.predicted_fee},
+				            data-patient_name=${r.patient_name},
+				            data-patient_phone=${r.patient_phone_number},
+				            data-desc=${r.description},
+				            data-relation=${r.patient_relation},
+				            data-memo=${r.memo}
+				        "
+				        onclick="copySlackText(this)">
+				    Copy
+				</button>
+            </td>
+
+            <!-- 삭제 버튼 -->
+            <td class="p-3 text-right">
+                <form th:action="@{'/admin/reservations-delete/' + ${r.idx}}" method="post">
+                    <button class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 text-sm">
+                        삭제
+                    </button>
+                </form>
+            </td>
+
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <nav th:replace="~{fragments/pagination :: pagination}"></nav>
+
+</main>
+
+<script>
+    // ===== label helpers (슬랙 텍스트와 동일한 느낌) =====
+    const nvl = (v) => (v === null || v === undefined || String(v).trim() === "" ? "미입력" : String(v));
+    const yn = (v) => {
+        const s = (v ?? "").toString().toLowerCase();
+        if (s === "used" || s === "yes" || s === "y" || s === "1" || s === "true") return "사용";
+        if (s === "not_used" || s === "no" || s === "n" || s === "0" || s === "false") return "미사용";
+        return nvl(v);
+    };
+    const carKindLabel = (v) => {
+        const s = (v ?? "").toString().toLowerCase().trim();
+        if (s === "special") return "특수";
+        if (s === "normal") return "일반";
+        return nvl(v);
+    };
+    const isNightLabel = (v) => (String(v) === "1" ? "야간" : "주간");
+    const elevatorLabel = (v) => ((v ?? "").toString().toLowerCase() === "yes" ? "있음" : "없음");
+    const visitPurposeLabel = (v) => {
+        if (v === null || v === undefined || String(v) === "") return "미입력";
+        const s = String(v);
+        if (s === "0") return "외래";
+        if (s === "1") return "입원";
+        if (s === "2") return "응급실";
+        return "기타(" + s + ")";
+    };
+    const joinAddr = (a, b) => {
+        const s1 = (a ?? "").toString().trim();
+        const s2 = (b ?? "").toString().trim();
+        if (!s1) return s2;
+        if (!s2) return s1;
+        return s1 + " " + s2;
+    };
+    const kv = (k, v) => `${k}: ${nvl(v)}`;
+
+	function buildSlackLikeTextFromDataset(d) {
+	    const lines = [];
+	
+	    lines.push(`예약 상세 정보`);
+	    lines.push(``);
+	
+	    lines.push(`[기본 정보]`);
+	    lines.push(kv("예약번호", d.idx));
+	    lines.push(kv("출발 시각", d.departure_datetime));
+	    lines.push(kv("차량 종류", carKindLabel(d.car_kind)));
+	    lines.push(kv("야간 여부", isNightLabel(d.is_night)));
+	    lines.push(``);
+	
+	    lines.push(`[출발지]`);
+	    lines.push(kv("주소", joinAddr(d.departure_addr, d.departure_addr2)));
+	    lines.push(kv("엘리베이터", elevatorLabel(d.departure_elev)));
+	    lines.push(``);
+	
+	    lines.push(`[도착지]`);
+	    lines.push(kv("주소", joinAddr(d.dest_addr, d.dest_addr2)));
+	    lines.push(kv("엘리베이터", elevatorLabel(d.dest_elev)));
+	    lines.push(kv("보호자 탑승", (d.guardian === null || d.guardian === undefined || d.guardian === "") ? "미입력" : `${d.guardian}명`));
+	    lines.push(kv("병원 방문 목적", visitPurposeLabel(d.visit_purpose)));
+	    lines.push(kv("환자 정보",
+	        `성별 ${nvl(d.gender)} / 나이 ${nvl(d.age)}세 / 키 ${nvl(d.height)}cm / 몸무게 ${nvl(d.weight)}kg`
+	    ));
+	    lines.push(``);
+	
+	    lines.push(`[의료 옵션]`);
+	    // backCarry -> back_carry 로 변경
+	    lines.push(kv("옵션", `산소 ${yn(d.oxygen)} / 소변줄 ${yn(d.sedation)} / 등에 매기 ${yn(d.back_carry)} / 수액 ${yn(d.infusion)}`));
+	    lines.push(``);
+	
+	    lines.push(`[요금]`);
+	    lines.push(kv("예상 거리/시간", `${nvl(d.distance)}km / ${nvl(d.duration)}분`));
+	    lines.push(kv("예상 요금", nvl(d.fee)));
+	    lines.push(``);
+	
+	    lines.push(`[기타]`);
+	    // patientName/patientPhone -> patient_name/patient_phone 로 변경
+	    lines.push(kv("환자명", d.patient_name));
+	    lines.push(kv("환자 연락처", d.patient_phone));
+	    lines.push(kv("증상 및 상태", d.desc));
+	    lines.push(kv("상병 코드", d.relation));
+	    lines.push(kv("메모", d.memo));
+	
+	    return lines.join("\n");
+	}
+
+
+    async function copySlackText(btn) {
+        const d = btn.dataset;
+        const text = buildSlackLikeTextFromDataset(d);
+
+        try {
+            await navigator.clipboard.writeText(text);
+
+            const original = btn.innerText;
+            btn.innerText = "Copied!";
+            btn.classList.remove("bg-blue-600", "hover:bg-blue-700");
+            btn.classList.add("bg-green-600");
+            setTimeout(() => {
+                btn.innerText = original;
+                btn.classList.remove("bg-green-600");
+                btn.classList.add("bg-blue-600", "hover:bg-blue-700");
+            }, 1200);
+        } catch (e) {
+            // fallback (구형 브라우저)
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            alert("클립보드에 복사했습니다.");
+        }
+    }
+</script>
+
+</body>
+</html>

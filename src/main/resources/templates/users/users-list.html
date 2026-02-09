@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head(title='Users 관리')}"></head>
+
+<body class="bg-gray-100">
+
+    <!-- NavBar -->
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <main class="p-10">
+
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold">Users 목록</h1>
+
+            <a th:href="@{/admin/users-create}"
+               class="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-700">
+                + Create
+            </a>
+        </div>
+
+        <table class="w-full bg-white shadow rounded-lg overflow-hidden">
+            <thead class="bg-gray-200 text-gray-700">
+                <tr>
+                    <th class="p-3 text-left">IDX</th>
+                    <th class="p-3 text-left">이름</th>
+                    <th class="p-3 text-left">전화번호</th>
+                    <th class="p-3 text-left">생성일</th>
+                    <th class="p-3 text-left">수정일</th>
+                    <th class="p-3 text-left">삭제 여부</th>
+                    <th class="p-3 text-right">삭제</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="u : ${usersList}"
+                    class="border-b hover:bg-gray-50"
+                    th:classappend="${u.delete_fl == 1} ? 'opacity-50 bg-gray-100 line-through'">
+
+                    <!-- IDX -->
+                    <td class="p-3">
+                        <a th:href="@{'/admin/users-edit/' + ${u.idx}}"
+                           class="text-blue-600 underline">
+                            <span th:text="${u.idx}"></span>
+                        </a>
+                    </td>
+
+                    <!-- 이름 -->
+                    <td class="p-3" th:text="${u.user_nm}"></td>
+
+                    <!-- 전화번호 -->
+                    <td class="p-3" th:text="${u.user_phone_num}"></td>
+
+                    <!-- 생성일 -->
+                    <td class="p-3" th:text="${u.created_at}"></td>
+
+                    <!-- 수정일 -->
+                    <td class="p-3" th:text="${u.updated_at}"></td>
+
+                    <!-- 삭제 여부 -->
+                    <td class="p-3">
+                        <span th:if="${u.delete_fl == 1}" class="text-red-500 font-semibold">
+                            삭제됨
+                        </span>
+                        <span th:if="${u.delete_fl != 1}" class="text-green-600 font-semibold">
+                            정상
+                        </span>
+                    </td>
+
+                    <!-- 삭제 버튼 -->
+                    <td class="p-3 text-right">
+                        <form th:action="@{'/admin/users-delete/' + ${u.idx}}" method="post">
+                            <button class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 text-sm">
+                                삭제
+                            </button>
+                        </form>
+                    </td>
+
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Pagination Fragment -->
+        <nav th:replace="~{fragments/pagination :: pagination}"></nav>
+
+    </main>
+
+</body>
+</html>

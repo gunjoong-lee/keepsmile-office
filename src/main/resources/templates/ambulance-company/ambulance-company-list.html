@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head(title='구급차 업체 관리')}"></head>
+
+<body class="bg-gray-100">
+
+  <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+  <main class="p-10">
+
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold">구급차 업체 목록</h1>
+
+      <a th:href="@{/admin/ambulance-company/create}"
+         class="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-700">
+        + Create
+      </a>
+    </div>
+
+    <table class="w-full bg-white shadow rounded-lg overflow-hidden">
+      <thead class="bg-gray-200 text-gray-700">
+        <tr>
+          <th class="p-3 text-left">IDX</th>
+          <th class="p-3 text-left">업체명</th>
+          <th class="p-3 text-left">대표자</th>
+          <th class="p-3 text-left">지역</th>
+          <th class="p-3 text-left">연락처</th>
+          <th class="p-3 text-left">차량번호</th>
+          <th class="p-3 text-left">생성일</th>
+          <th class="p-3 text-right">삭제</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr th:each="c : ${ambulanceCompanyList}"
+            class="border-b hover:bg-gray-50">
+
+          <td class="p-3">
+            <a th:href="@{'/admin/ambulance-company/edit/' + ${c.idx}}"
+               class="text-blue-600 underline">
+              <span th:text="${c.idx}"></span>
+            </a>
+          </td>
+
+          <td class="p-3" th:text="${c.company_name}"></td>
+          <td class="p-3" th:text="${c.representative}"></td>
+          <td class="p-3" th:text="${c.region}"></td>
+          <td class="p-3" th:text="${c.phone_number}"></td>
+
+          <!-- 차량번호: vehicle 테이블에서 모아서 출력 -->
+          <td class="p-3" th:text="${c.vehicle_numbers_text}"></td>
+
+          <td class="p-3" th:text="${c.created_at}"></td>
+
+          <td class="p-3 text-right">
+            <form th:action="@{'/admin/ambulance-company/delete/' + ${c.idx}}" method="post">
+              <button class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 text-sm">
+                삭제
+              </button>
+            </form>
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+
+    <nav th:replace="~{fragments/pagination :: pagination}"></nav>
+
+  </main>
+
+</body>
+</html>

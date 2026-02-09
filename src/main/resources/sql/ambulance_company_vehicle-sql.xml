@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="life.keepsmile.office.mapper.AmbulanceCompanyVehicleMapper">
+
+  <!-- regist (여기서는 UPSERT로 사용: 있으면 delete_fl='n'으로 되살림) -->
+  <insert id="regist" parameterType="life.keepsmile.office.bean.AmbulanceCompanyVehicle">
+    INSERT INTO ambulance_company_vehicle
+      (ambulance_company_idx, vehicle_number, delete_fl)
+    VALUES
+      (#{ambulance_company_idx}, #{vehicle_number}, 'n')
+    ON DUPLICATE KEY UPDATE
+      delete_fl = 'n',
+      updated_at = CURRENT_TIMESTAMP()
+  </insert>
+
+  <!-- getList -->
+  <select id="getList" parameterType="life.keepsmile.office.bean.AmbulanceCompanyVehicle"
+          resultType="life.keepsmile.office.bean.AmbulanceCompanyVehicle">
+    SELECT
+      vehicle_idx,
+      ambulance_company_idx,
+      vehicle_number,
+      created_at,
+      updated_at,
+      delete_fl
+    FROM ambulance_company_vehicle
+    <where>
+      <if test="vehicle_idx != null"> AND vehicle_idx = #{vehicle_idx} </if>
+      <if test="ambulance_company_idx != null"> AND ambulance_company_idx = #{ambulance_company_idx} </if>
+      <if test="vehicle_number != null and vehicle_number != ''">
+        AND vehicle_number LIKE CONCAT('%', #{vehicle_number}, '%')
+      </if>
+      <if test="delete_fl != null and delete_fl != ''">
+        AND delete_fl = #{delete_fl}
+      </if>
+      <if test="delete_fl == null or delete_fl == ''">
+        AND delete_fl = 'n'
+      </if>
+    </where>
+    ORDER BY vehicle_idx DESC
+    <if test="paging_mode != null and paging_mode">
+      LIMIT #{firstIndex}, #{recordCountPerPage}
+    </if>
+  </select>
+
+  <!-- getTotalCount -->
+  <select id="getTotalCount" parameterType="life.keepsmile.office.bean.AmbulanceCompanyVehicle"
+          resultType="int">
+    SELECT COUNT(*)
+    FROM ambulance_company_vehicle
+    <where>
+      <if test="vehicle_idx != null"> AND vehicle_idx = #{vehicle_idx} </if>
+      <if test="ambulance_company_idx != null"> AND ambulance_company_idx = #{ambulance_company_idx} </if>
+      <if test="vehicle_number != null and vehicle_number != ''">
+        AND vehicle_number LIKE CONCAT('%', #{vehicle_number}, '%')
+      </if>
+      <if test="delete_fl != null and delete_fl != ''">
+        AND delete_fl = #{delete_fl}
+      </if>
+      <if test="delete_fl == null or delete_fl == ''">
+        AND delete_fl = 'n'
+      </if>
+    </where>
+  </select>
+
+  <!-- modify -->
+  <update id="modify" parameterType="life.keepsmile.office.bean.AmbulanceCompanyVehicle">
+    UPDATE ambulance_company_vehicle
+    SET
+      vehicle_number = #{vehicle_number},
+      delete_fl = #{delete_fl},
+      updated_at = CURRENT_TIMESTAMP()
+    WHERE vehicle_idx = #{vehicle_idx}
+  </update>
+
+  <!-- delete (soft delete) -->
+  <update id="delete" parameterType="life.keepsmile.office.bean.AmbulanceCompanyVehicle">
+    UPDATE ambulance_company_vehicle
+    SET delete_fl='y', updated_at = CURRENT_TIMESTAMP()
+    WHERE vehicle_idx = #{vehicle_idx}
+  </update>
+
+  <!-- ✅ 추가: 업체 기준 전체 soft delete -->
+  <update id="softDeleteByCompanyIdx" parameterType="int">
+    UPDATE ambulance_company_vehicle
+    SET delete_fl='y', updated_at = CURRENT_TIMESTAMP()
+    WHERE ambulance_company_idx = #{ambulance_company_idx}
+  </update>
+
+</mapper>

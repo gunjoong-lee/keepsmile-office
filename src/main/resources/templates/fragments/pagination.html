@@ -1,0 +1,26 @@
+<nav th:fragment="pagination" th:if="${params != null and params.paginationInfo.totalRecordCount > 0}" th:object="${params.paginationInfo}" th:with="info=${params.paginationInfo}" aria-label="Page navigation" class="text-center">
+	<ul class="pagination pagination-space pagination-outline">
+		<li class="page-item" th:if="*{hasPreviousPage == true}" th:onclick="movePage([[ ${params.makeQueryString(1)} ]])">
+			<a class="page-link" style="padding:20px;" aria-label="Previous"><span aria-hidden="true">&laquo;</span></a>
+		</li>
+		<li class="page-item" th:if="*{hasPreviousPage == true}" th:onclick="movePage([[ ${params.makeQueryString(info.firstPage - 1)} ]])">
+			<a class="page-link" style="padding:20px;" aria-label="Previous"><span aria-hidden="true">&lsaquo;</span></a>
+		</li>
+		<li class="page-item" th:each="pageNo : *{#numbers.sequence( firstPage, lastPage )}" th:class="${pageNo == params.currentPageNo} ? 'active'">
+			<a class="page-link" style="padding:20px;" th:text="${pageNo}" th:onclick="movePage([[ ${params.makeQueryString(pageNo)} ]])"></a>
+		</li>
+		<li class="page-item" th:if="*{hasNextPage == true}" th:onclick="movePage([[ ${params.makeQueryString(info.lastPage + 1)} ]])">
+			<a class="page-link" style="padding:20px;" aria-label="Next"><span aria-hidden="true">&rsaquo;</span></a>
+		</li>
+		<li class="page-item" th:if="*{hasNextPage == true}" th:onclick="movePage([[ ${params.makeQueryString(info.totalPageCount)} ]])">
+			<a class="page-link" style="padding:20px;" aria-label="Next"><span aria-hidden="true">&raquo;</span></a>
+		</li>
+	</ul>
+    <script th:inline="javascript">
+	/*<![CDATA[*/
+		function movePage(queryString){
+			location.href = window.location.pathname+ queryString;
+		}
+	/*]]>*/
+	</script>
+</nav>

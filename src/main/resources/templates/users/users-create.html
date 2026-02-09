@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head(title='Users 등록')}"></head>
+
+<!-- PC 전용: 모바일 viewport 제거 -->
+<style>
+    body {
+        min-width: 1024px;
+    }
+</style>
+
+</head>
+
+<body class="bg-gray-100">
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<main class="p-10 w-full" style="max-width: 1200px; margin: 0 auto;">
+
+    <h1 class="text-3xl font-bold mb-8">Users 등록</h1>
+
+    <form th:action="@{/admin/users-create}" method="post" class="space-y-10">
+
+        <!-- 기본정보 -->
+        <div class="card p-8 rounded-xl shadow-lg border border-gray-200 bg-white">
+            <div class="text-lg font-bold mb-6">기본 정보</div>
+
+            <div class="grid grid-cols-2 gap-6">
+
+                <!-- 이름 입력 -->
+                <div>
+                    <label class="font-bold">이름 *</label>
+                    <input type="text" name="user_nm" class="input" required>
+                </div>
+
+                <!-- 전화번호 입력 -->
+                <div>
+                    <label class="font-bold">전화번호 *</label>
+                    <input type="text"
+                           name="user_phone_num"
+                           id="phoneNumber"
+                           class="input"
+                           required
+                           maxlength="20"
+                           placeholder="숫자만 입력">
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 버튼 -->
+        <div class="flex justify-between">
+            <a th:href="@{/admin/users}" class="btn-secondary">취소</a>
+            <button type="submit" class="btn-primary">등록하기</button>
+        </div>
+
+    </form>
+</main>
+
+
+<!-- ===================== -->
+<!-- 숫자만 허용 (하이픈 자동 제거) -->
+<!-- ===================== -->
+<script>
+    const phoneInput = document.getElementById("phoneNumber");
+
+    phoneInput.addEventListener("input", function () {
+        // 숫자만 남기기 (하이픈 포함 모든 문자를 제거)
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    phoneInput.addEventListener("paste", function (e) {
+        e.preventDefault();
+        let text = (e.clipboardData || window.clipboardData).getData('text');
+        text = text.replace(/[^0-9]/g, ''); // 숫자만 추출
+        this.value = text;
+    });
+</script>
+
+</body>
+</html>

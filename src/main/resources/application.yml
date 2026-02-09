@@ -1,0 +1,41 @@
+spring:
+  profiles:
+    group:
+      "local": "local"
+      "dev":  "dev"
+      "prod": "prod"
+  thymeleaf:
+    prefix : classpath:templates/
+    suffix : .html
+    cache : false
+  web:
+    resources:
+      static-locations: 
+        - classpath:/resources/
+        - classpath:/static/   
+logging:
+  level:
+    org:
+      springframework:
+        web:
+          client:
+           RestTemplate: debug
+      apache:
+        http: debug
+        wire: debug
+    life:
+      keepsmile:
+        office:
+          controller: debug
+          mapper: trace
+          transaction: debug
+server:
+  servlet:
+    context-path: /keepsmileoffice
+    session:
+      timeout: -1
+
+slack:
+  bot:
+    # 환경 변수 SLACK_BOT_TOKEN 또는 프로파일별 yml에서 설정
+    token: ${SLACK_BOT_TOKEN:}

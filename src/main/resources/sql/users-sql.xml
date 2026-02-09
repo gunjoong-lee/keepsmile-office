@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="life.keepsmile.office.mapper.UsersMapper">
+
+    <cache eviction="FIFO" flushInterval="600000" size="512" readOnly="true"/>
+
+    <!-- ====================== -->
+    <!-- INSERT -->
+    <!-- ====================== -->
+    <insert id="regist" parameterType="Users" useGeneratedKeys="true" keyProperty="idx">
+        INSERT INTO users
+        (
+            user_nm,
+            user_phone_num,
+            delete_fl,
+            created_by
+        )
+        VALUES
+        (
+            #{user_nm},
+            #{user_phone_num},
+            0,
+            #{created_by}
+        )
+    </insert>
+
+    <!-- ====================== -->
+    <!-- SELECT LIST -->
+    <!-- ====================== -->
+    <select id="getList" parameterType="Users" resultType="Users" useCache="true">
+        SELECT
+            idx,
+            user_nm,
+            user_phone_num,
+            delete_fl,
+            created_at,
+            created_by,
+            updated_at,
+            updated_by
+        FROM users
+        <where>
+            <if test="idx != null">idx = #{idx}</if>
+            <if test="user_nm != null">AND user_nm LIKE CONCAT('%', #{user_nm}, '%')</if>
+            <if test="user_phone_num != null">AND user_phone_num = #{user_phone_num}</if>
+            <if test="delete_fl != null">AND delete_fl = #{delete_fl}</if>
+        </where>
+		ORDER BY idx DESC <if test="paging_mode">LIMIT ${paginationInfo.firstRecordIndex},${recordsPerPage}</if>
+    </select>
+
+    <!-- ====================== -->
+    <!-- SELECT COUNT -->
+    <!-- ====================== -->
+    <select id="getTotalCount" parameterType="Users" resultType="Integer">
+        SELECT COUNT(idx)
+        FROM users
+        <where>
+            <if test="idx != null">idx = #{idx}</if>
+            <if test="user_nm != null">AND user_nm LIKE CONCAT('%', #{user_nm}, '%')</if>
+            <if test="user_phone_num != null">AND user_phone_num = #{user_phone_num}</if>
+            <if test="delete_fl != null">AND delete_fl = #{delete_fl}</if>
+        </where>
+    </select>
+
+    <!-- ====================== -->
+    <!-- UPDATE -->
+    <!-- ====================== -->
+    <update id="modify" parameterType="Users">
+        UPDATE users
+        <set>
+            <if test="user_nm != null">user_nm = #{user_nm},</if>
+            <if test="user_phone_num != null">user_phone_num = #{user_phone_num},</if>
+            updated_at = NOW(),
+            updated_by = #{updated_by}
+        </set>
+        WHERE idx = #{idx}
+    </update>
+
+    <!-- ====================== -->
+    <!-- DELETE (soft delete) -->
+    <!-- ====================== -->
+    <update id="delete" parameterType="Users">
+        UPDATE users
+        SET
+            delete_fl = 1,
+            updated_at = NOW(),
+            updated_by = #{updated_by}
+        WHERE idx = #{idx}
+    </update>
+
+</mapper>

@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    jndi-name: jdbc/dev_keepsmile
+  jpa:
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+mybatis:
+  type-handlers-package: life.keepsmile.office.handler
+  mapper-locations: classpath:sql/**/*.xml
+  type-aliases-package: life.keepsmile.office.bean
+sitedomain: https://staging.keepsmile.life

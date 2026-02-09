@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="life.keepsmile.office.mapper.AmbulanceCompanyMapper">
+
+  	<!-- 등록 -->
+	<insert id="regist"
+	        parameterType="life.keepsmile.office.bean.AmbulanceCompany"
+	        useGeneratedKeys="true"
+	        keyProperty="idx"
+	        keyColumn="idx">
+	  INSERT INTO ambulance_company
+	  (
+	    company_name,
+	    representative,
+	    region,
+	    phone_number,
+	    created_at
+	  )
+	  VALUES
+	  (
+	    #{company_name},
+	    #{representative},
+	    #{region},
+	    #{phone_number},
+	    NOW()
+	  )
+	</insert>
+
+
+  <!-- ★ 예약 등록 시: 업체명+대표자 기준 최소 업서트 후 idx 확보 -->
+  <insert id="upsertMinimal" parameterType="life.keepsmile.office.bean.AmbulanceCompany">
+    INSERT INTO ambulance_company
+    (
+      company_name,
+      representative,
+      region,
+      phone_number,
+      created_at
+    )
+    VALUES
+    (
+      #{company_name},
+      #{representative},
+      NULL,
+      NULL,
+      NOW()
+    )
+    ON DUPLICATE KEY UPDATE idx = LAST_INSERT_ID(idx)
+    <selectKey keyProperty="idx" resultType="Integer" order="AFTER">
+      SELECT LAST_INSERT_ID()
+    </selectKey>
+  </insert>
+
+  <!-- ★ (선택) 업체명+대표자 정확히 1건 조회 -->
+  <select id="getOneByNameRep"
+          parameterType="life.keepsmile.office.bean.AmbulanceCompany"
+          resultType="life.keepsmile.office.bean.AmbulanceCompany">
+    SELECT
+      idx,
+      company_name,
+      representative,
+      region,
+      phone_number,
+      created_at
+    FROM ambulance_company
+    WHERE company_name = #{company_name}
+      AND representative = #{representative}
+    LIMIT 1
+  </select>
+
+  <!-- 리스트 -->
+	<select id="getList" parameterType="life.keepsmile.office.bean.AmbulanceCompany"
+	        resultType="life.keepsmile.office.bean.AmbulanceCompany">
+	  <bind name="offset" value="(currentPageNo-1) * recordsPerPage"/>
+	
+	  SELECT
+	    ac.idx,
+	    ac.company_name,
+	    ac.representative,
+	    ac.region,
+	    ac.phone_number,
+	    ac.created_at,
+	    GROUP_CONCAT(acv.vehicle_number ORDER BY acv.vehicle_number SEPARATOR ', ') AS vehicle_numbers_text
+	  FROM ambulance_company ac
+	  LEFT JOIN ambulance_company_vehicle acv
+	    ON acv.ambulance_company_idx = ac.idx
+	   AND acv.delete_fl = 'n'
+	  <where>
+	    <if test="idx != null">AND ac.idx = #{idx}</if>
+	
+	    <if test="company_name != null and company_name != ''">
+	      AND ac.company_name LIKE CONCAT('%', #{company_name}, '%')
+	    </if>
+	
+	    <if test="representative != null and representative != ''">
+	      AND ac.representative LIKE CONCAT('%', #{representative}, '%')
+	    </if>
+	
+	    <if test="region != null and region != ''">
+	      AND ac.region LIKE CONCAT('%', #{region}, '%')
+	    </if>
+	
+	    <if test="phone_number != null and phone_number != ''">
+	      AND ac.phone_number LIKE CONCAT('%', #{phone_number}, '%')
+	    </if>
+	
+	    <!-- (선택) 차량번호로 검색하고 싶으면 이 조건도 추가 가능
+	    <if test="vehicle_numbers_text != null and vehicle_numbers_text != ''">
+	      AND acv.vehicle_number LIKE CONCAT('%', #{vehicle_numbers_text}, '%')
+	    </if>
+	    -->
+	  </where>
+	  GROUP BY ac.idx
+	  ORDER BY ac.idx DESC
+	  <if test="paging_mode">LIMIT ${paginationInfo.firstRecordIndex},${recordsPerPage}</if>
+	</select>
+
+
+  <!-- 총 개수 -->
+  <select id="getTotalCount"
+          parameterType="life.keepsmile.office.bean.AmbulanceCompany"
+          resultType="int">
+    SELECT COUNT(1)
+    FROM ambulance_company
+    <where>
+      <if test="idx != null">AND idx = #{idx}</if>
+
+      <if test="company_name != null and company_name != ''">
+        AND company_name LIKE CONCAT('%', #{company_name}, '%')
+      </if>
+
+      <if test="representative != null and representative != ''">
+        AND representative LIKE CONCAT('%', #{representative}, '%')
+      </if>
+
+      <if test="region != null and region != ''">
+        AND region LIKE CONCAT('%', #{region}, '%')
+      </if>
+
+      <if test="phone_number != null and phone_number != ''">
+        AND phone_number LIKE CONCAT('%', #{phone_number}, '%')
+      </if>
+    </where>
+  </select>
+
+  <!-- 수정 -->
+  <update id="modify" parameterType="life.keepsmile.office.bean.AmbulanceCompany">
+    UPDATE ambulance_company
+    <set>
+      <if test="company_name != null">company_name = #{company_name},</if>
+      <if test="representative != null">representative = #{representative},</if>
+      <if test="region != null">region = #{region},</if>
+      <if test="phone_number != null">phone_number = #{phone_number},</if>
+    </set>
+    WHERE idx = #{idx}
+  </update>
+
+  <!-- 삭제 -->
+  <delete id="delete" parameterType="life.keepsmile.office.bean.AmbulanceCompany">
+    DELETE FROM ambulance_company
+    WHERE idx = #{idx}
+  </delete>
+
+</mapper>

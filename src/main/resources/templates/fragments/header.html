@@ -1,0 +1,19 @@
+<!-- templates/fragments/header.html -->
+<div th:fragment="header"
+     class="bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+
+        <!-- Title -->
+        <div class="text-xl font-semibold text-gray-800 tracking-tight">
+            Keepsmile Admin
+        </div>
+
+        <!-- Logout -->
+        <a href="/logout"
+           class="text-sm px-4 py-2 bg-gray-800 text-white rounded-lg 
+                  hover:bg-gray-700 transition-all duration-150">
+            로그아웃
+        </a>
+
+    </div>
+</div>
